@@ -15,6 +15,10 @@ id: total_adds_up
 applies_to:
   - src/statement.py
   - src/database.py
+  - src/main.py
+
+design:
+  model: invariants/total_adds_up.als
 
 code:
   kept_by: src/statement.py::Statement

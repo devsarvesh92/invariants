@@ -73,7 +73,7 @@ You need Python 3.10 or newer, and `pip install -r requirements.txt`.
 |---|---|---|
 | Test | Does our code keep the rule? | [test_total_adds_up.py](tests/test_total_adds_up.py) |
 | Monitoring | Is it true in the real data today? | [total_adds_up.sql](monitoring/total_adds_up.sql) |
-| Design | Can our plan go wrong, before we build it? | [purchase_never_on_two_statements.als](invariants/purchase_never_on_two_statements.als) |
+| Design | Can our plan go wrong, before we build it? | [total_adds_up.als](invariants/total_adds_up.als) |
 
 Start with a test, then add monitoring. Use a design check, here in [Alloy](https://alloytools.org), when the order of events could break the rule.
 
@@ -85,9 +85,13 @@ Start with a test, then add monitoring. Use a design check, here in [Alloy](http
 - Delete a rule that is no longer true.
 - Tell your LLM about it, for example in `CLAUDE.md`: "Before changing code, read the rules in invariants/. Never break one. If a change needs to, stop and ask."
 
-## Run the design check
+## The design check
 
-You need Java and [Alloy 6.2.0](https://github.com/AlloyTools/org.alloytools.alloy/releases/tag/v6.2.0). Open the `.als` file in Alloy and choose Execute. It tries small cases only, so finding nothing is strong evidence, not proof.
+What if Asha buys the coffee and the book at the same moment? Both read a total of ₹0. The coffee saves ₹200, then the book saves ₹500. The total should be ₹700, but it says ₹500.
+
+[total_adds_up.als](invariants/total_adds_up.als) describes this plan, and Alloy finds the problem. It finds none in the fixed plan, where reading and saving are one step. The code in [src/main.py](src/main.py) follows the fixed plan.
+
+To run it, you need Java and [Alloy 6.2.0](https://github.com/AlloyTools/org.alloytools.alloy/releases/tag/v6.2.0). Open the `.als` file in Alloy and choose Execute. It tries small cases only, so finding nothing is strong evidence, not proof.
 
 ---
 
