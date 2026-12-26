@@ -1,0 +1,31 @@
+import sqlite3
+
+TABLES = """
+CREATE TABLE IF NOT EXISTS statement (
+    customer TEXT PRIMARY KEY,
+    total    INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS statement_purchase (
+    purchase_id INTEGER PRIMARY KEY,  -- one-statement-only: a purchase can be saved only once
+    customer    TEXT NOT NULL REFERENCES statement(customer),
+    item        TEXT NOT NULL,
+    amount      INTEGER NOT NULL
+);
+"""
+
+
+def open_database(path):
+    db = sqlite3.connect(path)
+    db.executescript(TABLES)
+    return db
+
+
+def save_statement(db, customer, statement):
+    """Save the statement, replacing the customer's earlier one."""
+    with db:  # save everything or nothing
+        db.execute("DELETE FROM statement_purchase WHERE customer = ?", (customer,))
+        db.execute("REPLACE INTO statement VALUES (?, ?)", (customer, statement.total))
+        db.executemany(
+            "INSERT INTO statement_purchase VALUES (?, ?, ?, ?)",
+            [(p.id, customer, p.item, p.amount) for p in statement.purchases.values()],
+        )

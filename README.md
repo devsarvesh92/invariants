@@ -14,15 +14,34 @@ The trouble starts when nobody writes them down.
 
 ## A small example
 
-A statement has a coffee for ₹200 and a book for ₹500, so its total is ₹700. Someone removes the book and forgets to update the total. The customer still pays ₹700 for a ₹200 coffee.
+The code in `src/` reads a ledger and makes a statement. Asha buys a coffee for ₹200 and a book for ₹500, then cancels the book:
 
-The rule was: **the total always equals the sum of the purchases.**
+```
+$ python src/main.py examples/asha.csv
+Statement for asha
+  coffee     ₹200
+  Total      ₹200
+```
 
-See it for yourself:
+The rule is: **the total always equals the sum of the purchases.**
 
-1. Run `pip install pytest`, then `python -m pytest`. It passes.
-2. In [statement.py](statement.py), delete the last line. That is the bug.
-3. Run it again. The test fails.
+Now break it. In [src/statement.py](src/statement.py), delete the line marked "delete this line", and run it again. The book is gone, but Asha still pays ₹700 for a ₹200 coffee. Two checks catch it:
+
+| Run | It says |
+|---|---|
+| `pytest` | The total no longer adds up in the code |
+| `python monitoring/check.py` | Asha's saved statement is wrong: 700, should be 200 |
+
+You need Python 3.10 or newer, and `pip install pytest`.
+
+## What is where
+
+| Folder | What it holds |
+|---|---|
+| `src/` | The code: read a ledger, make a statement, save it |
+| `invariants/` | [The list of rules](invariants/README.md), each with links to its checks |
+| `tests/` | Does our code keep the rules? |
+| `monitoring/` | Are the rules true in the saved data? |
 
 ## Write your first one
 
@@ -30,25 +49,25 @@ See it for yourself:
 2. **Finish this sentence:** "No matter what happens, ..." Use "always" or "never".
 3. **Try to break it.** What if someone removes an item, does it twice, or stops halfway?
 4. **Ask someone who knows the business** if it is really true.
-5. **Add it to [INVARIANTS.md](INVARIANTS.md)** and link one check. One is enough to start.
+5. **Add it to [the list](invariants/README.md)** and link one check. One is enough to start.
 
 ## Choose a check
 
-| Where | The question it answers | Example |
+| Check | The question it answers | Example |
 |---|---|---|
-| `tests/` | Does our code keep the rule? | [test_total_adds_up.py](tests/test_total_adds_up.py) |
-| `monitoring/` | Is it true in the real data today? | [total_adds_up.sql](monitoring/total_adds_up.sql) |
-| `design/` | Can our plan go wrong, before we build it? | [one_statement_only.als](design/one_statement_only.als) |
+| Test | Does our code keep the rule? | [test_total_adds_up.py](tests/test_total_adds_up.py) |
+| Monitoring | Is it true in the real data today? | [total_adds_up.sql](monitoring/total_adds_up.sql) |
+| Design | Can our plan go wrong, before we build it? | [one_statement_only.als](invariants/one_statement_only.als) |
 
 You rarely need all three. A test is a good first check. Use a design check, here in [Alloy](https://alloytools.org), when the order of events could break the rule.
 
 ## Keep it alive
 
 - Change a rule and its checks in the same pull request.
-- Run the monitoring query on a schedule. Any row it returns is a problem.
+- Run the monitoring check on a schedule, and send an alert when it fails.
 - When a rule breaks, add what happened to the test.
 - Delete a rule that is no longer true.
-- Tell your LLM about it, for example in `CLAUDE.md`: "Read INVARIANTS.md before changing code. Never break a rule in it. Ask first."
+- Tell your LLM about it, for example in `CLAUDE.md`: "Read invariants/README.md before changing code. Never break a rule in it. Ask first."
 
 ## Run the design check
 
