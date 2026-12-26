@@ -12,7 +12,7 @@ If you never tell your brother the rule, he takes some money and doesn’t write
 
 ### The one example for the talk
 
-**Rule: every purchase is on exactly one card statement.**
+**Rule: a purchase is never on two card statements. Once its month has a statement, it is on exactly one.**
 
 1. You buy a coffee in December.
 2. The December job puts the coffee on your statement.
@@ -57,9 +57,9 @@ Mark every rule "Proposed". Only a person can accept one.
 
 | Field | Example |
 |---|---|
-| ID | INV-001 |
-| Rule | Every purchase is on exactly one statement |
-| When it must hold | Never on two: always. Never missing: once the closing job has finished |
+| ID | billed-once |
+| Rule | A purchase is never on two statements. Once its month has a statement, it is on exactly one |
+| When it must hold | Never on two: always. Never missing: once its month, or a later one, has a statement |
 | Bad story | The job crashes before the tick, so January bills the coffee again |
 | Owner | The team that gets the alert |
 | If it breaks | Stop the job, list the affected purchases, correct the bills |
@@ -92,13 +92,13 @@ Think of a board game. You tell Alloy three things:
 
 Alloy then searches the possible orders of moves for one that breaks the rule. In our example it found: put the coffee on a statement, crash, put the coffee on another statement.
 
-The fix was to change one move: if the purchase is already on a statement, add nothing. Alloy searched again and found no bad story.
+The obvious fix, swapping the two saves, made a different mistake: after a crash, the coffee was never billed. The final design trusts the statement and skips purchases that are already on one. Alloy found no bad story in it.
 
 **When to use it:** when crashes, retries or timing could break the rule. For a simple rule like “an amount is above zero”, a database check is enough.
 
 **What it can’t tell you**
 
-- It only tries small cases. Ours had up to 3 purchases, 3 statements and 10 steps, so “none found” is strong evidence, not proof.
+- It only tries small cases. Ours had up to 3 purchases, 3 months and 10 steps, so “none found” is strong evidence, not proof.
 - It checks the plan. If the code is different from the plan, Alloy won’t notice, so you still need tests and a production check.
 
 ## If it is so simple, why isn’t everyone doing it?
