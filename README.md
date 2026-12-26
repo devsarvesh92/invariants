@@ -14,32 +14,48 @@ The trouble starts when nobody writes them down.
 
 ## A small example
 
-The code in `src/` reads a ledger and makes a statement. Asha buys a coffee for ₹200 and a book for ₹500, then cancels the book:
+The code in `src/` reads a ledger of purchases and adds them to a statement. On Monday, Asha buys a coffee:
 
 ```
-$ python src/main.py examples/asha.csv
+$ python src/main.py asha examples/monday.csv
 Statement for asha
   coffee     ₹200
   Total      ₹200
 ```
 
+On Tuesday, she buys a book:
+
+```
+$ python src/main.py asha examples/tuesday.csv
+Statement for asha
+  coffee     ₹200
+  book       ₹500
+  Total      ₹700
+```
+
 The rule is: **the total always equals the sum of the purchases.**
 
-Now break it. In [src/statement.py](src/statement.py), delete the line marked "delete this line", and run it again. The book is gone, but Asha still pays ₹700 for a ₹200 coffee. Two checks catch it:
+## See it break
+
+1. Delete `statements.db` to start again, and run Monday.
+2. In [src/statement.py](src/statement.py), delete the line marked "delete this line".
+3. Run Tuesday. The book is on the statement, but the total still says ₹200.
+
+Two checks catch it:
 
 | Run | It says |
 |---|---|
 | `pytest` | The total no longer adds up in the code |
-| `python monitoring/check.py` | Asha's saved statement is wrong: 700, should be 200 |
+| `python monitoring/check.py` | Asha's saved statement is wrong: 200, should be 700 |
 
-You need Python 3.10 or newer, and `pip install pytest`.
+You need Python 3.10 or newer, and `pip install -r requirements.txt`.
 
 ## What is where
 
 | Folder | What it holds |
 |---|---|
-| `src/` | The code: read a ledger, make a statement, save it |
-| `invariants/` | [The list of rules](invariants/README.md), each with links to its checks |
+| `src/` | The code: read a ledger, add it to a statement, save it |
+| `invariants/` | [The rules](invariants/README.md), one file per domain |
 | `tests/` | Does our code keep the rules? |
 | `monitoring/` | Are the rules true in the saved data? |
 
@@ -47,9 +63,9 @@ You need Python 3.10 or newer, and `pip install pytest`.
 
 1. **Pick something that would hurt if it went wrong,** such as money, stock or bookings.
 2. **Finish this sentence:** "No matter what happens, ..." Use "always" or "never".
-3. **Try to break it.** What if someone removes an item, does it twice, or stops halfway?
+3. **Try to break it.** What if it happens twice, or stops halfway?
 4. **Ask someone who knows the business** if it is really true.
-5. **Add it to [the list](invariants/README.md)** and link one check. One is enough to start.
+5. **Write it down.** Copy a rule from [statement.md](invariants/statement.md), and point it to a test and a monitoring query.
 
 ## Choose a check
 
@@ -57,9 +73,9 @@ You need Python 3.10 or newer, and `pip install pytest`.
 |---|---|---|
 | Test | Does our code keep the rule? | [test_total_adds_up.py](tests/test_total_adds_up.py) |
 | Monitoring | Is it true in the real data today? | [total_adds_up.sql](monitoring/total_adds_up.sql) |
-| Design | Can our plan go wrong, before we build it? | [one_statement_only.als](invariants/one_statement_only.als) |
+| Design | Can our plan go wrong, before we build it? | [total_adds_up.als](invariants/total_adds_up.als) |
 
-You rarely need all three. A test is a good first check. Use a design check, here in [Alloy](https://alloytools.org), when the order of events could break the rule.
+Start with a test, then add monitoring. Use a design check, here in [Alloy](https://alloytools.org), when the order of events could break the rule.
 
 ## Keep it alive
 
@@ -67,11 +83,15 @@ You rarely need all three. A test is a good first check. Use a design check, her
 - Run the monitoring check on a schedule, and send an alert when it fails.
 - When a rule breaks, add what happened to the test.
 - Delete a rule that is no longer true.
-- Tell your LLM about it, for example in `CLAUDE.md`: "Read invariants/README.md before changing code. Never break a rule in it. Ask first."
+- Tell your LLM about it, for example in `CLAUDE.md`: "Before changing code, read the rules in invariants/. Never break one. If a change needs to, stop and ask."
 
-## Run the design check
+## The design check
 
-You need Java and [Alloy 6.2.0](https://github.com/AlloyTools/org.alloytools.alloy/releases/tag/v6.2.0). Open the `.als` file in Alloy and choose Execute. It tries small cases only, so finding nothing is strong evidence, not proof.
+What if Asha buys the coffee and the book at the same moment? Both read a total of ₹0. The coffee saves ₹200, then the book saves ₹500. The total should be ₹700, but it says ₹500.
+
+[total_adds_up.als](invariants/total_adds_up.als) describes this plan, and Alloy finds the problem. It finds none in the fixed plan, where reading and saving are one step. The code in [src/main.py](src/main.py) follows the fixed plan.
+
+To run it, you need Java and [Alloy 6.2.0](https://github.com/AlloyTools/org.alloytools.alloy/releases/tag/v6.2.0). Open the `.als` file in Alloy and choose Execute. It tries small cases only, so finding nothing is strong evidence, not proof.
 
 ---
 
