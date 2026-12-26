@@ -32,14 +32,14 @@ Now break it. In [src/statement.py](src/statement.py), delete the line marked "d
 | `pytest` | The total no longer adds up in the code |
 | `python monitoring/check.py` | Asha's saved statement is wrong: 700, should be 200 |
 
-You need Python 3.10 or newer, and `pip install pytest`.
+You need Python 3.10 or newer, and `pip install -r requirements.txt`.
 
 ## What is where
 
 | Folder | What it holds |
 |---|---|
 | `src/` | The code: read a ledger, make a statement, save it |
-| `invariants/` | [The list of rules](invariants/README.md), each with links to its checks |
+| `invariants/` | [The rules](invariants/README.md), one YAML file each, grouped by domain |
 | `tests/` | Does our code keep the rules? |
 | `monitoring/` | Are the rules true in the saved data? |
 
@@ -49,7 +49,7 @@ You need Python 3.10 or newer, and `pip install pytest`.
 2. **Finish this sentence:** "No matter what happens, ..." Use "always" or "never".
 3. **Try to break it.** What if someone removes an item, does it twice, or stops halfway?
 4. **Ask someone who knows the business** if it is really true.
-5. **Add it to [the list](invariants/README.md)** and link one check. One is enough to start.
+5. **Write it down.** Copy [total_adds_up.yaml](invariants/statement/total_adds_up.yaml), and point it to a test and a monitoring query.
 
 ## Choose a check
 
@@ -57,9 +57,9 @@ You need Python 3.10 or newer, and `pip install pytest`.
 |---|---|---|
 | Test | Does our code keep the rule? | [test_total_adds_up.py](tests/test_total_adds_up.py) |
 | Monitoring | Is it true in the real data today? | [total_adds_up.sql](monitoring/total_adds_up.sql) |
-| Design | Can our plan go wrong, before we build it? | [one_statement_only.als](invariants/one_statement_only.als) |
+| Design | Can our plan go wrong, before we build it? | [one_statement_only.als](invariants/statement/one_statement_only.als) |
 
-You rarely need all three. A test is a good first check. Use a design check, here in [Alloy](https://alloytools.org), when the order of events could break the rule.
+Start with a test, then add monitoring. Use a design check, here in [Alloy](https://alloytools.org), when the order of events could break the rule.
 
 ## Keep it alive
 

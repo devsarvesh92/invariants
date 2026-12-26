@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS statement (
     total    INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS statement_purchase (
-    purchase_id INTEGER PRIMARY KEY,  -- one-statement-only: a purchase can be saved only once
+    purchase_id INTEGER PRIMARY KEY,  -- one_statement_only: a purchase can be saved only once
     customer    TEXT NOT NULL REFERENCES statement(customer),
     item        TEXT NOT NULL,
     amount      INTEGER NOT NULL

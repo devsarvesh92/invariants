@@ -1,12 +1,35 @@
 # Our invariants
 
-Every rule that must stay true, in one place. Each one links to whatever checks it.
+Every rule that must stay true. Each has its own file, in a folder for its domain.
 
 ## Statement
 
-| Name | The rule | Why it matters | Checked by |
-|---|---|---|---|
-| total-adds-up | The total on a statement always equals the sum of its purchases | The customer pays the wrong amount | [test](../tests/test_total_adds_up.py), [monitoring](../monitoring/total_adds_up.sql) |
-| one-statement-only | A purchase is never on two statements | The same purchase is paid for twice | [design](one_statement_only.als), [database](../src/database.py), [test](../tests/test_one_statement_only.py) |
+| ID | The rule |
+|---|---|
+| [total_adds_up](statement/total_adds_up.yaml) | The total on a statement always equals the sum of its purchases |
+| [one_statement_only](statement/one_statement_only.yaml) | A purchase is never on two statements |
 
-<!-- Add a heading for each part of your system, such as "## Payments". -->
+## What is in each file
+
+| Field | What it says |
+|---|---|
+| `id` | The name of the rule. The file, the test and the query use the same name |
+| `rule` | One sentence in simple English |
+| `why` | What goes wrong if it breaks |
+| `example` | One case with real values |
+| `design` | The model that checks the plan. Only for rules that need one |
+| `code` | The code that keeps the rule, and the test that proves it |
+| `monitoring` | The query that checks the real data |
+
+The last three point to the real files and never copy them. `path::name` means that name inside that file. `tests/test_invariants.py` fails if a reference is broken, or a rule is missing from the list above.
+
+## Where the format comes from
+
+We borrowed ideas that are already in use, and kept only the fields we needed.
+
+| Project | What we took |
+|---|---|
+| [Omi's invariant registry](https://github.com/BasedHardware/omi/blob/main/product/invariants/README.md), a real product | One file per invariant, one list of them all, and a check that every test a rule names exists |
+| [Doorstop](https://github.com/doorstop-dev/doorstop/blob/develop/docs/reference/item.md), for requirements | One YAML file per rule, named after its ID |
+| [tx](https://tx-docs.vercel.app/docs/primitives/invariants), for coding agents | An ID, a rule in plain words and a reference to its test |
+| [Open Data Contract Standard](https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/data-quality.md), for data | Start with the rule as text, then add a SQL check |

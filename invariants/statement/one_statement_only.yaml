@@ -1,0 +1,16 @@
+id: one_statement_only
+rule: A purchase is never on two statements.
+why: If it is on two, the same coffee is paid for twice.
+example: >
+  Asha's coffee is on Asha's statement.
+  It can never be on Ravi's statement too.
+
+design:
+  model: invariants/statement/one_statement_only.als
+
+code:
+  kept_by: src/database.py::statement_purchase
+  tested_by: tests/test_one_statement_only.py::test_a_purchase_cannot_be_saved_on_a_second_statement
+
+monitoring:
+  query: monitoring/one_statement_only.sql
