@@ -6,29 +6,37 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).parent.parent
-FILES = sorted((ROOT / "invariants").glob("*/*.md"))
 
 
-@pytest.mark.parametrize("file", FILES, ids=lambda file: file.stem)
-def test_invariant_file(file):
-    text = file.read_text()
-    assert text.startswith("# "), "the title must be the rule"
-    assert "**Why it matters:**" in text
-    assert "**Example:**" in text
+def read_rules():
+    for file in sorted((ROOT / "invariants").glob("*.md")):
+        if file.name != "README.md":
+            for rule in file.read_text().split("\n## ")[1:]:
+                yield pytest.param(rule, id=f"{file.stem}: {rule.splitlines()[0]}")
 
-    invariant = yaml.safe_load(re.search(r"```yaml\n(.*?)```", text, re.DOTALL)[1])
-    assert invariant["id"] == file.stem
+
+@pytest.mark.parametrize("rule", list(read_rules()))
+def test_rule_is_complete_and_its_references_are_real(rule):
+    for part in ("**Why it matters:**", "**Example:**", "**Must not:**", "```yaml"):
+        assert part in rule
+
+    block = yaml.safe_load(re.search(r"```yaml\n(.*?)```", rule, re.DOTALL)[1])
+    assert Path(block["monitoring"]["query"]).stem == block["id"]
 
     references = [
-        invariant["code"]["kept_by"],
-        invariant["code"]["tested_by"],
-        invariant["monitoring"]["query"],
-        *invariant.get("design", {}).values(),
+        *block["applies_to"],
+        block["code"]["kept_by"],
+        block["code"]["tested_by"],
+        block["monitoring"]["query"],
+        *block.get("design", {}).values(),
     ]
     for reference in references:
         path, _, name = reference.partition("::")
         assert (ROOT / path).is_file(), f"{path} does not exist"
         assert re.search(rf"\b{name}\b", (ROOT / path).read_text()), f"{name} is not in {path}"
 
+
+def test_every_domain_is_listed():
     listed = (ROOT / "invariants" / "README.md").read_text()
-    assert f"({file.parent.name}/{file.name})" in listed, "not listed in invariants/README.md"
+    for file in (ROOT / "invariants").glob("*.md"):
+        assert file.name == "README.md" or f"({file.name})" in listed
