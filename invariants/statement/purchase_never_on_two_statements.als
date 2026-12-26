@@ -23,4 +23,4 @@ fact {
 }
 
 // What must never happen
-check OneStatementOnly { always all p: Purchase | lone purchases.p } for 3
+check NeverOnTwoStatements { always all p: Purchase | lone purchases.p } for 3

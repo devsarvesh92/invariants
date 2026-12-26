@@ -6,16 +6,18 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).parent.parent
-FILES = sorted((ROOT / "invariants").glob("*/*.yaml"))
+FILES = sorted((ROOT / "invariants").glob("*/*.md"))
 
 
 @pytest.mark.parametrize("file", FILES, ids=lambda file: file.stem)
 def test_invariant_file(file):
-    invariant = yaml.safe_load(file.read_text())
+    text = file.read_text()
+    assert text.startswith("# "), "the title must be the rule"
+    assert "**Why it matters:**" in text
+    assert "**Example:**" in text
 
+    invariant = yaml.safe_load(re.search(r"```yaml\n(.*?)```", text, re.DOTALL)[1])
     assert invariant["id"] == file.stem
-    for field in ("rule", "why", "example"):
-        assert invariant[field].strip(), f"{field} is empty"
 
     references = [
         invariant["code"]["kept_by"],
