@@ -1,16 +1,19 @@
-"""Make a statement from a ledger. Usage: python src/main.py examples/asha.csv"""
+"""Add a ledger to a customer's statement.
+
+Usage: python src/main.py asha examples/monday.csv
+"""
 import sys
-from pathlib import Path
 
-from database import open_database, save_statement
+from database import load_statement, open_database, save_statement
 from ledger import read_ledger
-from statement import make_statement
 
 
-def main(ledger_path):
-    customer = Path(ledger_path).stem
-    statement = make_statement(read_ledger(ledger_path))
-    save_statement(open_database("statements.db"), customer, statement)
+def main(customer, ledger_path):
+    db = open_database("statements.db")
+    statement = load_statement(db, customer)
+    for purchase in read_ledger(ledger_path):
+        statement.add(purchase)
+    save_statement(db, customer, statement)
 
     print(f"Statement for {customer}")
     for purchase in statement.purchases.values():
@@ -19,4 +22,4 @@ def main(ledger_path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])

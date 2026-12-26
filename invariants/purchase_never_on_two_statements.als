@@ -10,16 +10,12 @@ pred add[s: Statement, p: Purchase] {
   no purchases.p                       // it is on no statement yet. Delete this line to see Alloy find a bad story
   purchases' = purchases + s->p
 }
-pred remove[s: Statement, p: Purchase] {
-  p in s.purchases
-  purchases' = purchases - s->p
-}
 pred nothing { purchases' = purchases }
 
 // The game: start empty, then make one move at a time
 fact {
   no purchases
-  always (nothing or some s: Statement, p: Purchase | add[s, p] or remove[s, p])
+  always (nothing or some s: Statement, p: Purchase | add[s, p])
 }
 
 // What must never happen

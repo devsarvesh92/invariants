@@ -14,23 +14,39 @@ The trouble starts when nobody writes them down.
 
 ## A small example
 
-The code in `src/` reads a ledger and makes a statement. Asha buys a coffee for ₹200 and a book for ₹500, then removes the book:
+The code in `src/` reads a ledger of purchases and adds them to a statement. On Monday, Asha buys a coffee:
 
 ```
-$ python src/main.py examples/asha.csv
+$ python src/main.py asha examples/monday.csv
 Statement for asha
   coffee     ₹200
   Total      ₹200
 ```
 
+On Tuesday, she buys a book:
+
+```
+$ python src/main.py asha examples/tuesday.csv
+Statement for asha
+  coffee     ₹200
+  book       ₹500
+  Total      ₹700
+```
+
 The rule is: **the total always equals the sum of the purchases.**
 
-Now break it. In [src/statement.py](src/statement.py), delete the line marked "delete this line", and run it again. The book is gone, but Asha still pays ₹700 for a ₹200 coffee. Two checks catch it:
+## See it break
+
+1. Delete `statements.db` to start again, and run Monday.
+2. In [src/statement.py](src/statement.py), delete the line marked "delete this line".
+3. Run Tuesday. The book is on the statement, but the total still says ₹200.
+
+Two checks catch it:
 
 | Run | It says |
 |---|---|
 | `pytest` | The total no longer adds up in the code |
-| `python monitoring/check.py` | Asha's saved statement is wrong: 700, should be 200 |
+| `python monitoring/check.py` | Asha's saved statement is wrong: 200, should be 700 |
 
 You need Python 3.10 or newer, and `pip install -r requirements.txt`.
 
@@ -38,7 +54,7 @@ You need Python 3.10 or newer, and `pip install -r requirements.txt`.
 
 | Folder | What it holds |
 |---|---|
-| `src/` | The code: read a ledger, make a statement, save it |
+| `src/` | The code: read a ledger, add it to a statement, save it |
 | `invariants/` | [The rules](invariants/README.md), one file per domain |
 | `tests/` | Does our code keep the rules? |
 | `monitoring/` | Are the rules true in the saved data? |
@@ -47,7 +63,7 @@ You need Python 3.10 or newer, and `pip install -r requirements.txt`.
 
 1. **Pick something that would hurt if it went wrong,** such as money, stock or bookings.
 2. **Finish this sentence:** "No matter what happens, ..." Use "always" or "never".
-3. **Try to break it.** What if someone removes an item, does it twice, or stops halfway?
+3. **Try to break it.** What if it happens twice, or stops halfway?
 4. **Ask someone who knows the business** if it is really true.
 5. **Write it down.** Copy a rule from [statement.md](invariants/statement.md), and point it to a test and a monitoring query.
 

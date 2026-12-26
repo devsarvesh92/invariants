@@ -4,9 +4,11 @@
 
 **Why it matters:** if the total is wrong, the customer pays the wrong amount.
 
-**Example:** Asha buys a coffee for ₹200 and a book for ₹500, so the total is ₹700. Asha removes the book. The total must now be ₹200.
+**Example:** Asha buys a coffee for ₹200. The total is ₹200. She buys a book for ₹500. The total must now be ₹700.
 
-**Must not:** add or remove a purchase without updating the total.
+**The bug:** the book is on the statement, but the total still says ₹200.
+
+**Must not:** add a purchase without updating the total.
 
 ```yaml
 id: total_adds_up
@@ -16,7 +18,7 @@ applies_to:
 
 code:
   kept_by: src/statement.py::Statement
-  tested_by: tests/test_total_adds_up.py::test_total_adds_up_after_every_entry
+  tested_by: tests/test_total_adds_up.py::test_total_adds_up_after_every_purchase
 
 monitoring:
   query: monitoring/total_adds_up.sql
