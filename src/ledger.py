@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Entry:
-    id: int  # the purchase it is about, so a cancel has the same id as its purchase
-    type: str  # "purchase" or "cancel"
+    id: int  # the purchase it is about, so a "remove" has the same id as its purchase
+    type: str  # "purchase" or "remove"
     item: str
     amount: int
 

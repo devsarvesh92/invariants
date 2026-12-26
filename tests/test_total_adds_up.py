@@ -7,9 +7,9 @@ from statement import make_statement
 LEDGER = [
     Entry(1, "purchase", "coffee", 200),
     Entry(2, "purchase", "book", 500),
-    Entry(2, "cancel", "book", 500),
+    Entry(2, "remove", "book", 500),
     Entry(3, "purchase", "coffee", 200),
-    Entry(1, "cancel", "coffee", 200),
+    Entry(1, "remove", "coffee", 200),
 ]
 
 

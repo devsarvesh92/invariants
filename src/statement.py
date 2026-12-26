@@ -14,7 +14,7 @@ class Statement:
         self.purchases[entry.id] = entry
         self.total += entry.amount
 
-    def cancel(self, entry):
+    def remove(self, entry):
         if entry.id not in self.purchases:
             raise ValueError(f"purchase {entry.id} is not on this statement")
         purchase = self.purchases.pop(entry.id)
@@ -26,8 +26,8 @@ def make_statement(entries):
     for entry in entries:
         if entry.type == "purchase":
             statement.add(entry)
-        elif entry.type == "cancel":
-            statement.cancel(entry)
+        elif entry.type == "remove":
+            statement.remove(entry)
         else:
             raise ValueError(f"unknown entry type: {entry.type}")
     return statement

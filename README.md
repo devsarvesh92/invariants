@@ -14,7 +14,7 @@ The trouble starts when nobody writes them down.
 
 ## A small example
 
-The code in `src/` reads a ledger and makes a statement. Asha buys a coffee for ₹200 and a book for ₹500, then cancels the book:
+The code in `src/` reads a ledger and makes a statement. Asha buys a coffee for ₹200 and a book for ₹500, then removes the book:
 
 ```
 $ python src/main.py examples/asha.csv
