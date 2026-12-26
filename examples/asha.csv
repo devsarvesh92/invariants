@@ -1,0 +1,4 @@
+id,type,item,amount
+1,purchase,coffee,200
+2,purchase,book,500
+2,cancel,book,500

@@ -5,3 +5,6 @@ __pycache__/
 # Alloy
 *.jar
 out/
+
+# Made by running the code
+statements.db
